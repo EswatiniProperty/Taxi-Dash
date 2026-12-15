@@ -1,1 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Taxi Dash - Manzini Rush 🌙</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:#0a0a1a;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
+  #gameWrap{max-width:420px;margin:0 auto;position:relative;height:100vh;height:100dvh;background:#111;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;background:#0f172a}
+  #hud{position:absolute;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;font-weight:900;font-size:18px;text-shadow:0 2px 4px #000;z-index:10}
+  #hud span{background:rgba(0,0,0,.5);padding:6px 10px;border-radius:20px}
+  #lives{color:#ff4757}
+  #startScreen,#overScreen{position:absolute;inset:0;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20}
+  #overScreen{display:none}
+  h1{font-size:38px;line-height:1;margin-bottom:6px}
+  h1 span{color:#ffd700}
+  p{opacity:.85;margin:6px 0 14px;line-height:1.5}
+  .badge{background:#ffd700;color:#000;padding:5px 12px;border-radius:20px;font-weight:900;font-size:13px;margin-bottom:14px}
+  button{background:#ffd700;border:none;padding:16px 32px;font-size:20px;font-weight:900;border-radius:30px;cursor:pointer;color:#000;box-shadow:0 6px 0 #b8860b}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
+  .controls{margin-top:16px;display:flex;gap:12px}
+  .controls button{background:#222;color:white;padding:14px 22px;font-size:24px;box-shadow:none;border:1px solid #444}
+  .small{font-size:12px;opacity:.6;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="gameWrap">
+  <canvas id="game" width="420" height="740"></canvas>
+  <div id="hud">
+    <span>⭐ <b id="score">0</b></span>
+    <span>🪙 <b id="coins">0</b></span>
+    <span id="lives">❤️❤️❤️</span>
+  </div>
 
+  <div id="startScreen">
+    <div class="badge">MANZINI • NIGHT SHIFT 🌙</div>
+    <h1>TAXI DASH<br><span>MANZINI RUSH</span></h1>
+    <p>Dodge potholes & cars.<br>Collect coins. Pick up passengers.<br>Don't crash 3 times!</p>
+    <button onclick="startGame()">▶ START GAME</button>
+    <div class="controls">
+      <button onclick="moveLeft()">◀</button>
+      <button onclick="moveRight()">▶</button>
+    </div>
+    <p class="small">Phone: Swipe left / right • PC: Arrow keys ← →</p>
+  </div>
+
+  <div id="overScreen">
+    <h1>GAME OVER 💥</h1>
+    <p>Score: <b id="finalScore" style="color:#ffd700;font-size:28px">0</b><br>Coins: <b id="finalCoins">0</b></p>
+    <button onclick="startGame()">🔁 PLAY AGAIN</button>
+    <p class="small">Share your score on WhatsApp Status!</p>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+let W=420,H=740, running=false, score=0, coins=0, lives=3, speed=4, frame=0;
+let taxi={x:210,y:620,w:52,h:88,lane:1};
+let obstacles=[], coinsArr=[], passengers=[];
+const lanes=[70,210,350];
+let touchX=null;
+
+function startGame(){
+  score=0;coins=0;lives=3;speed=4;frame=0;obstacles=[];coinsArr=[];passengers=[];
+  taxi.lane=1; taxi.x=210;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('overScreen').style.display='none';
+  updateHUD(); running=true; requestAnimationFrame(loop);
+}
+function updateHUD(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('coins').textContent=coins;
+  document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+}
+function moveLeft(){ if(taxi.lane>0){taxi.lane--; taxi.x=lanes[taxi.lane];} }
+function moveRight(){ if(taxi.lane<2){taxi.lane++; taxi.x=lanes[taxi.lane];} }
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft')moveLeft(); if(e.key==='ArrowRight')moveRight(); });
+canvas.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;});
+canvas.addEventListener('touchend',e=>{
+  let dx=e.changedTouches[0].clientX-touchX;
+  if(dx<-30) moveLeft(); if(dx>30) moveRight();
+});
+canvas.addEventListener('click',()=>{ if(!running) return; });
+
+function spawn(){
+  // obstacle every ~50 frames
+  if(frame%48===0){
+    let lane=Math.floor(Math.random()*3);
+    let type=Math.random()<0.45?'pothole':'car';
+    obstacles.push({x:lanes[lane],y:-100,w:52,h:type==='car'?88:34,type});
+  }
+  if(frame%70===0){
+    let lane=Math.floor(Math.random()*3);
+    coinsArr.push({x:lanes[lane],y:-40,r:14});
+  }
+  if(frame%280===0){
+    let lane=Math.floor(Math.random()*3);
+    passengers.push({x:lanes[lane],y:-60});
+  }
+}
+function drawRoad(){
+  // night sky + road
+  ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,W,H);
+  // stars
+  ctx.fillStyle='white';
+  for(let i=0;i<20;i++){ ctx.globalAlpha=0.7; ctx.fillRect((i*73+frame)%W,(i*41)%120,2,2); }
+  ctx.globalAlpha=1;
+  // moon
+  ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(360,50,22,0,Math.PI*2); ctx.fill();
+  // street lights
+  ctx.fillStyle='#fbbf24';
+  for(let y=0;y<H;y+=120){ ctx.fillRect(12,(y-frame*2)%H,6,6); ctx.fillRect(W-18,(y+60-frame*2)%H,6,6); }
+  // road
+  ctx.fillStyle='#1e293b'; ctx.fillRect(30,0,W-60,H);
+  ctx.strokeStyle='#facc15'; ctx.setLineDash([30,30]); ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(140,0); ctx.lineTo(140,H); ctx.moveTo(280,0); ctx.lineTo(280,H); ctx.stroke();
+  ctx.setLineDash([]);
+  // side walks
+  ctx.fillStyle='#334155'; ctx.fillRect(0,0,30,H); ctx.fillRect(W-30,0,30,H);
+}
+function drawTaxi(){
+  // headlight beam
+  let grad=ctx.createLinearGradient(taxi.x,taxi.y,taxi.x,taxi.y-160);
+  grad.addColorStop(0,'rgba(254,240,138,0.35)'); grad.addColorStop(1,'rgba(254,240,138,0)');
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.moveTo(taxi.x-20,taxi.y); ctx.lineTo(taxi.x-50,taxi.y-160); ctx.lineTo(taxi.x+50,taxi.y-160); ctx.lineTo(taxi.x+20,taxi.y); ctx.fill();
+  // body
+  ctx.fillStyle='#ffffff'; roundRect(taxi.x-26,taxi.y-44,52,88,10); ctx.fill();
+  ctx.fillStyle='#ffd700'; ctx.fillRect(taxi.x-26,taxi.y-10,52,22);
+  ctx.fillStyle='#0ea5e9'; roundRect(taxi.x-18,taxi.y-32,36,28,4); ctx.fill();
+  // headlights
+  ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(taxi.x-16,taxi.y-44,5,0,Math.PI*2); ctx.arc(taxi.x+16,taxi.y-44,5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#000'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText('TAXI',taxi.x,taxi.y+2);
+  // wheels
+  ctx.fillStyle='#111'; ctx.fillRect(taxi.x-30,taxi.y-32,6,18); ctx.fillRect(taxi.x+24,taxi.y-32,6,18); ctx.fillRect(taxi.x-30,taxi.y+14,6,18); ctx.fillRect(taxi.x+24,taxi.y+14,6,18);
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function loop(){
+  if(!running) return;
+  frame++; if(frame%500===0) speed+=0.5;
+  spawn();
+  drawRoad();
+  // coins
+  for(let i=coinsArr.length-1;i>=0;i--){
+    let c=coinsArr[i]; c.y+=speed+1;
+    ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#000'; ctx.font='bold 14px Arial'; ctx.textAlign='center'; ctx.fillText('E',c.x,c.y+5);
+    if(Math.abs(c.x-taxi.x)<35 && Math.abs(c.y-taxi.y)<50){ coins++; score+=10; coinsArr.splice(i,1); updateHUD(); continue; }
+    if(c.y>H+20) coinsArr.splice(i,1);
+  }
+  // obstacles
+  for(let i=obstacles.length-1;i>=0;i--){
+    let o=obstacles[i]; o.y+=speed;
+    if(o.type==='pothole'){
+      ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(o.x,o.y,26,16,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#334155'; ctx.font='bold 10px Arial'; ctx.textAlign='center'; ctx.fillText('POTHOLE',o.x,o.y+4);
+    } else {
+      ctx.fillStyle='#ef4444'; roundRect(o.x-26,o.y-44,52,88,10); ctx.fill();
+      ctx.fillStyle='#93c5fd'; roundRect(o.x-18,o.y-28,36,28,4); ctx.fill();
+      ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText('CAR',o.x,o.y+4);
+    }
+    if(Math.abs(o.x-taxi.x)<38 && Math.abs(o.y-taxi.y)<65){
+      obstacles.splice(i,1); lives--; updateHUD();
+      if(lives<=0){ gameOver(); return; }
+      // flash
+      ctx.fillStyle='rgba(255,0,0,0.3)'; ctx.fillRect(0,0,W,H);
+      continue;
+    }
+    if(o.y>H+100) obstacles.splice(i,1);
+  }
+  // passengers
+  for(let i=passengers.length-1;i>=0;i--){
+    let p=passengers[i]; p.y+=speed;
+    ctx.font='28px Arial'; ctx.textAlign='center'; ctx.fillText('🧍',p.x,p.y);
+    if(Math.abs(p.x-taxi.x)<35 && Math.abs(p.y-taxi.y)<50){ score+=50; passengers.splice(i,1); updateHUD(); continue; }
+    if(p.y>H+20) passengers.splice(i,1);
+  }
+  drawTaxi();
+  score+=1; if(frame%20===0) updateHUD();
+  // speed text
+  ctx.fillStyle='white'; ctx.font='bold 14px Arial'; ctx.textAlign='left'; ctx.fillText(Math.round(50+speed*8)+' km/h',12,H-16);
+  requestAnimationFrame(loop);
+}
+function gameOver(){
+  running=false;
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalCoins').textContent=coins;
+  document.getElementById('overScreen').style.display='flex';
+}
+</script>
+</body>
+</html>
