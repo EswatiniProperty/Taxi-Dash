@@ -3,202 +3,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kasi Football V2 - You & Sam ⚽💖</title>
+<title>Kasi Kitchen - Sam VIP Edition 🔥💖</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:#0a2e1a;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
-  #wrap{max-width:420px;margin:0 auto;position:relative;height:100vh;height:100dvh;background:#1a5d2e;overflow:hidden}
-  canvas{width:100%;height:100%;display:block}
-  #hud{position:absolute;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;font-weight:900;font-size:14px;z-index:10;flex-wrap:wrap;gap:5px}
-  #hud span{background:rgba(0,0,0,.6);padding:5px 9px;border-radius:20px}
-  #staminaBar{width:100%;height:8px;background:#222;border-radius:10px;overflow:hidden;margin-top:4px}
-  #staminaFill{height:100%;background:#22c55e;width:100%;transition:width .2s}
-  #commentary{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#ffd700;color:#000;padding:8px 14px;border-radius:20px;font-weight:900;font-size:14px;display:none;z-index:15;white-space:nowrap}
-  #controls{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;z-index:10;align-items:end}
-  .dpad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
-  .dpad button{background:rgba(255,255,255,.92);border:none;border-radius:12px;font-size:20px;padding:10px 0;cursor:pointer;color:#000;font-weight:900}
-  .dpad .empty{background:transparent}
-  .actions{display:flex;flex-direction:column;gap:6px}
-  .act{background:#ffd700;border:none;padding:10px 14px;border-radius:20px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #b8860b}
-  .act.blue{background:#3b82f6;color:white;box-shadow:0 3px 0 #1e40af}
-  .act.purple{background:#a855f7;color:white;box-shadow:0 3px 0 #6b21a8}
-  .act:active{transform:translateY(2px)}
-  #startScreen,#overScreen{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:20}
+  body{background:#1a0f00;color:white;font-family:Arial,sans-serif;overflow:hidden}
+  #wrap{max-width:420px;margin:0 auto;position:relative;height:100vh;height:100dvh;background:#2d1a00;overflow:hidden;display:flex;flex-direction:column}
+  #topBar{padding:10px 12px;display:flex;justify-content:space-between;font-weight:900;background:#111}
+  #topBar span{background:#333;padding:6px 10px;border-radius:20px;font-size:14px}
+  #orders{background:#fff3d6;color:#111;padding:8px;display:flex;gap:8px;overflow-x:auto;min-height:110px}
+  .order{background:white;border:3px solid #f59e0b;border-radius:12px;padding:8px;min-width:112px;text-align:center;position:relative;flex-shrink:0}
+  .order.samOrder{border-color:#ff69b4;background:#fff0f5;box-shadow:0 0 12px #ff69b4}
+  .order.urgent{border-color:#ef4444;animation:blink .5s infinite alternate}
+  @keyframes blink{from{transform:scale(1)}to{transform:scale(1.03)}}
+  .order .cust{font-size:28px}
+  .order .items{font-size:18px;margin:4px 0}
+  .order .timerBar{height:6px;background:#eee;border-radius:10px;overflow:hidden}
+  .order .timerFill{height:100%;background:#22c55e;transition:width .3s}
+  #kitchen{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+  .station{background:#3a2400;border:2px solid #6b4226;border-radius:14px;padding:10px}
+  .station h3{font-size:14px;margin-bottom:8px;color:#ffd700}
+  .btnRow{display:flex;gap:8px;flex-wrap:wrap}
+  .ingBtn{background:#fff;border:none;padding:12px 10px;border-radius:12px;font-size:16px;cursor:pointer;font-weight:700;flex:1;min-width:70px}
+  .ingBtn:active{transform:scale(.95)}
+  .grillSlot{background:#111;border-radius:10px;padding:10px;text-align:center;flex:1;min-width:80px;border:2px dashed #666}
+  .grillSlot.cooking{border-color:#f59e0b;background:#3a1c00}
+  .grillSlot.done{border-color:#22c55e;background:#0f3a1a}
+  #plate{background:#fef3c7;color:#111;border-radius:14px;padding:12px;text-align:center}
+  #plateItems{font-size:26px;min-height:36px;margin:6px 0}
+  #serveBtn{background:#22c55e;color:white;border:none;padding:14px 20px;border-radius:30px;font-weight:900;font-size:18px;width:100%;margin-top:8px}
+  #clearBtn{background:#ef4444;color:white;border:none;padding:8px 14px;border-radius:20px;font-size:13px;margin-top:6px}
+  #startScreen,#overScreen{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
   #overScreen{display:none}
-  h1{font-size:34px;line-height:1.1} h1 span{color:#ffd700}
-  p{opacity:.9;margin:6px 0;line-height:1.5;font-size:14px}
-  .badge{background:#ffd700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900;font-size:12px;margin-bottom:10px}
-  button.big{background:#ffd700;border:none;padding:15px 30px;font-size:19px;font-weight:900;border-radius:30px;cursor:pointer;color:#000}
-  .small{font-size:11px;opacity:.6;margin-top:8px}
-  #goalFlash{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#ffd700;text-shadow:0 4px 0 #000;display:none;z-index:16}
-  #weatherTag{position:absolute;top:100px;right:10px;background:rgba(0,0,0,.5);padding:5px 10px;border-radius:20px;font-size:12px;z-index:10}
+  h1{font-size:36px;line-height:1.1} h1 span{color:#ffd700}
+  p{opacity:.9;margin:8px 0;line-height:1.5}
+  .badge{background:#ffd700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900;font-size:13px;margin-bottom:12px}
+  button.big{background:#ffd700;border:none;padding:16px 32px;font-size:20px;font-weight:900;border-radius:30px;cursor:pointer;color:#000}
+  .small{font-size:12px;opacity:.6;margin-top:10px}
+  #toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ffd700;color:#000;padding:14px 22px;border-radius:20px;font-weight:900;font-size:20px;display:none;z-index:60;text-align:center;max-width:85%}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <canvas id="game" width="420" height="740"></canvas>
-  <div id="hud">
-    <span>🔴 YOU <b id="myScore">0</b></span>
+  <div id="topBar">
+    <span>🪙 <b id="coins">0</b></span>
+    <span>⭐ LVL <b id="level">1</b></span>
     <span>⏱️ <b id="time">90</b>s</span>
-    <span><b id="oppScore">0</b> BLUE 🔵</span>
-    <span style="width:100%;background:transparent;padding:0">⚡ STAMINA <div id="staminaBar"><div id="staminaFill"></div></div></span>
+    <span>❤️ <b id="lives">3</b></span>
   </div>
-  <div id="commentary"></div>
-  <div id="weatherTag">☀️ Sunny</div>
-  <div id="goalFlash">GOOOAL! ⚽🔥</div>
-  <div id="controls">
-    <div class="dpad">
-      <div class="empty"></div><button onclick="move('up')">▲</button><div class="empty"></div>
-      <button onclick="move('left')">◀</button><button onclick="move('down')">▼</button><button onclick="move('right')">▶</button>
+  <div id="orders"></div>
+  <div id="kitchen">
+    <div class="station">
+      <h3>🔥 GRILL - Tap Patty to Cook (5s)</h3>
+      <div class="btnRow" id="grillRow">
+        <div class="grillSlot" id="grill1" onclick="clickGrill(0)">➕<br>Empty</div>
+        <div class="grillSlot" id="grill2" onclick="clickGrill(1)">➕<br>Empty</div>
+        <button class="ingBtn" onclick="addPatty()">🥩<br>Patty</button>
+      </div>
+      <p style="font-size:12px;opacity:.7;margin-top:6px">1. Tap Patty → grill. 2. Wait till DONE green → Tap slot to take it.</p>
     </div>
-    <div class="actions">
-      <button class="act blue" onclick="passBall()">↗ PASS TO SAM</button>
-      <button class="act purple" onclick="doSkill()">🌈 SKILL</button>
-      <button class="act" onclick="shoot()">⚽ SHOOT</button>
+    <div class="station">
+      <h3>🍔 BUILD STATION - Tap to add to plate</h3>
+      <div class="btnRow">
+        <button class="ingBtn" onclick="addToPlate('🍞')">🍞<br>Bun</button>
+        <button class="ingBtn" onclick="addToPlate('🥬')">🥬<br>Lettuce</button>
+        <button class="ingBtn" onclick="addToPlate('🧀')">🧀<br>Cheese</button>
+        <button class="ingBtn" onclick="addToPlate('🍟')">🍟<br>Chips</button>
+        <button class="ingBtn" onclick="addToPlate('🥤')">🥤<br>Drink</button>
+      </div>
+    </div>
+    <div id="plate">
+      <b>🍽️ YOUR PLATE</b>
+      <div id="plateItems">— Empty —</div>
+      <button id="serveBtn" onclick="serve()">✅ SERVE CUSTOMER</button>
+      <button id="clearBtn" onclick="clearPlate()">🗑️ Clear Plate</button>
+      <p style="font-size:12px;opacity:.7;margin-top:6px">Plate must MATCH one order exactly to serve! Sam's order = 💖 VIP, pays 150!</p>
     </div>
   </div>
+  <div id="toast"></div>
   <div id="startScreen">
-    <div class="badge">KASI FOOTBALL V2 • YOU & SAM • MANZINI</div>
-    <h1>KASI<br><span>FOOTBALL V2 ⚽</span></h1>
-    <p><b>YOU + SAM vs BLUE TEAM</b><br>Sam is your teammate in orange!<br>Pass to Sam, Sam passes back!</p>
-    <p style="background:#222;padding:10px;border-radius:12px;text-align:left">
-      🔴 You + 🧡 Sam (Orange)<br>
-      🔵 Opp Team (Blue)<br>
-      🧤 Keeper dives at top goal<br>
-      🌈 SKILL = flick over opponent<br>
-      ↗ PASS TO SAM = Sam says "Got you!"<br>
-      ⚽ SHOOT from far = +2 goals!
+    <div class="badge">KASI KITCHEN • SAM VIP EDITION • MANZINI</div>
+    <h1>KASI<br><span>KITCHEN 🔥</span></h1>
+    <p><b>Sam is your VIP customer!</b><br>Every 4th customer is Sam.<br>Sam orders Sam Special, pays 150 coins, never gets angry, waits longer!</p>
+    <p style="background:#222;padding:10px;border-radius:12px;text-align:left;font-size:14px">
+      🍔 Burger = 🍞 + 🥩 + 🥬 = 50<br>
+      🧀 Cheeseburger = 🍞 + 🥩 + 🧀 + 🥬 = 70<br>
+      🍟 + 🥤 = 30<br>
+      💖 Sam Special = 🍞 + 🥩 + 🧀 + 🥬 + 🥤 = 150!
     </p>
-    <p>🏆 Best: <b id="bestStart" style="color:#ffd700">0</b></p>
-    <button class="big" onclick="startGame()">▶ KICK OFF WITH SAM</button>
-    <p style="font-weight:900;color:#ffd700;margin-top:8px">✨ You & Sam ✨</p>
+    <p>🏆 Best Coins: <b id="bestStart" style="color:#ffd700">0</b></p>
+    <button class="big" onclick="startGame()">▶ OPEN SHOP FOR SAM</button>
+    <p style="font-weight:900;color:#ffd700;margin-top:10px">✨ You & Sam ✨</p>
+    <p class="small">90 seconds per shift • Serve as many as you can!</p>
   </div>
   <div id="overScreen">
-    <h1 id="resultText">FULL TIME!</h1>
-    <p style="font-size:26px">YOU & SAM <b id="finalMine" style="color:#ffd700">0</b> - <b id="finalOpp">0</b> BLUE</p>
-    <p id="winText"></p>
-    <p>Skills: <b id="finalSkills">0</b> • Passes to Sam: <b id="finalPasses">0</b></p>
-    <button class="big" onclick="startGame()">🔁 REMATCH WITH SAM</button>
-    <p style="font-weight:900;color:#ffd700;margin-top:10px">Thanks for playing - You & Sam 🙏💖</p>
+    <h1>SHIFT OVER!</h1>
+    <p style="font-size:24px">Coins Earned: <b id="finalCoins" style="color:#ffd700">0</b><br>Served: <b id="finalServed">0</b> customers<br>Sam Served: <b id="finalSam">0</b> 💖<br>Best Ever: <b id="finalBest">0</b></p>
+    <p id="rankText"></p>
+    <button class="big" onclick="startGame()">🔁 NEXT SHIFT</button>
+    <p style="font-weight:900;color:#ff69b4;margin-top:8px">Sam: "That was delicious!" 💖</p>
   </div>
 </div>
 <script>
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-let W=420,H=740, running=false, timeLeft=90, timer=null, myScore=0, oppScore=0, stamina=100, skillCount=0, passCount=0, raining=false;
-let player={x:210,y:560}, sam={x:140,y:450}, opp={x:210,y:220}, opp2={x:300,y:320}, keeper={x:210,y:45};
-let ball={x:210,y:500,vx:0,vy:0};
-let stunned=0;
-let best=parseInt(localStorage.getItem('kasi_v2_best')||'0');
+let coins=0, lives=3, level=1, timeLeft=90, served=0, samServed=0, running=false, orderCount=0;
+let orders=[], plate=[], grill=[null,null], grillTimer=[0,0];
+let best=parseInt(localStorage.getItem('kasi_kitchen_best')||'0');
 document.getElementById('bestStart').textContent=best;
-let audioCtx=null;
-function crowdCheer(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); for(let i=0;i<25;i++){ let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=400+Math.random()*600; o.type='sine'; g.gain.setValueAtTime(0.02, audioCtx.currentTime + i*0.04); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.04 + 0.4); o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime+i*0.04); o.stop(audioCtx.currentTime+i*0.04+0.4);} }catch(e){} }
-function whistle(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=2200; g.gain.value=0.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.3);}catch(e){} }
-function sayCommentary(txt){ let el=document.getElementById('commentary'); el.textContent=txt; el.style.display='block'; setTimeout(()=>el.style.display='none',1800); }
+const MENUS=[
+  {name:'Burger', items:['🍞','🥩','🥬'], price:50},
+  {name:'Cheeseburger', items:['🍞','🥩','🧀','🥬'], price:70},
+  {name:'Chips + Drink', items:['🍟','🥤'], price:30},
+  {name:'Burger + Drink', items:['🍞','🥩','🥬','🥤'], price:80},
+];
+function showToast(t){ let el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',1400); }
+function updateTop(){ document.getElementById('coins').textContent=coins; document.getElementById('lives').textContent=lives; document.getElementById('level').textContent=level; document.getElementById('time').textContent=timeLeft; }
 function startGame(){
-  myScore=0; oppScore=0; timeLeft=90; stamina=100; skillCount=0; passCount=0; raining=false;
-  player={x:210,y:560}; sam={x:140,y:450}; opp={x:210,y:220}; opp2={x:300,y:320}; keeper={x:210,y:45}; ball={x:210,y:500,vx:0,vy:0};
+  coins=0; lives=3; level=1; timeLeft=90; served=0; samServed=0; orderCount=0; orders=[]; plate=[]; grill=[null,null];
   document.getElementById('startScreen').style.display='none'; document.getElementById('overScreen').style.display='none';
-  document.getElementById('myScore').textContent=0; document.getElementById('oppScore').textContent=0; document.getElementById('time').textContent=90;
-  running=true; clearInterval(timer); whistle();
-  timer=setInterval(()=>{ timeLeft--; document.getElementById('time').textContent=timeLeft; if(timeLeft%25===0){ raining=!raining; document.getElementById('weatherTag').textContent = raining ? '🌧️ Raining - Ball Faster!' : '☀️ Sunny'; if(raining) sayCommentary('🌧️ Rain in Manzini!'); } if(timeLeft<=0) gameOver(); },1000);
-  requestAnimationFrame(loop);
+  updateTop(); renderOrders(); renderPlate(); renderGrill();
+  running=true; addOrder(); addOrder();
+  clearInterval(window._timer);
+  window._timer=setInterval(()=>{
+    if(!running) return; timeLeft--; updateTop();
+    orders.forEach(o=>o.time-=1);
+    for(let i=orders.length-1;i>=0;i--){ if(orders[i].time<=0){ let wasSam=orders[i].isSam; orders.splice(i,1); if(!wasSam){ lives--; showToast('😡 Customer left!'); if(navigator.vibrate) navigator.vibrate(200); } else { showToast('💖 Sam waited patiently...'); } } }
+    grill.forEach((g,idx)=>{ if(g && g.status==='cooking'){ grillTimer[idx]--; if(grillTimer[idx]<=0){ g.status='done'; } } });
+    if(timeLeft%12===0 && orders.length<4) addOrder();
+    level = 1 + Math.floor(coins/150); updateTop(); renderOrders(); renderGrill();
+    if(lives<=0 || timeLeft<=0) gameOver();
+  },1000);
 }
-function move(dir){
-  if(!running) return; if(stamina<=0){ sayCommentary('😮‍💨 Tired! Rest a sec...'); return; }
-  let s=20; stamina=Math.max(0,stamina-2);
-  if(dir==='left') player.x=Math.max(30,player.x-s);
-  if(dir==='right') player.x=Math.min(W-30,player.x+s);
-  if(dir==='up') player.y=Math.max(90,player.y-s);
-  if(dir==='down') player.y=Math.min(H-140,player.y+s);
-  if(Math.hypot(player.x-ball.x, player.y-ball.y)<34){ ball.x=player.x; ball.y=player.y-20; }
-  updateStamina();
+function addOrder(){
+  orderCount++;
+  let isSam = orderCount % 4 === 0;
+  let menu;
+  if(isSam){ menu={name:'Sam Special 💖', items:['🍞','🥩','🧀','🥬','🥤'], price:150}; }
+  else { menu = MENUS[Math.floor(Math.random()*MENUS.length)]; }
+  orders.push({menu, time: isSam ? 50 : 35, id: Date.now()+Math.random(), isSam});
+  renderOrders();
 }
-function updateStamina(){ document.getElementById('staminaFill').style.width=stamina+'%'; document.getElementById('staminaFill').style.background = stamina<30 ? '#ef4444' : stamina<60 ? '#f59e0b' : '#22c55e'; }
-function passBall(){
-  if(!running) return; passCount++;
-  ball.vx=(sam.x-ball.x)*0.18; ball.vy=(sam.y-ball.y)*0.18;
-  sayCommentary('↗ Pass to SAM! Sam: "Got you!" 💖');
-  if(navigator.vibrate) navigator.vibrate(30);
+function renderOrders(){
+  let box=document.getElementById('orders');
+  if(orders.length===0){ box.innerHTML='<p style="padding:10px">Waiting for customers... 👀</p>'; return; }
+  box.innerHTML = orders.map((o,idx)=>{
+    let max = o.isSam ? 50 : 35;
+    let pct = Math.max(0, o.time/max*100);
+    let color = o.time<10 ? '#ef4444' : '#22c55e';
+    return `<div class="order ${o.isSam?'samOrder':''} ${o.time<10 && !o.isSam?'urgent':''}">
+      <div class="cust">${o.isSam ? '💖' : ['🧑','👩','👨','👵','🧔'][idx%5]}</div>
+      ${o.isSam ? '<div style="color:#ff69b4;font-weight:900;font-size:12px">SAM VIP!</div>' : ''}
+      <b>${o.menu.name}</b>
+      <div class="items">${o.menu.items.join(' ')}</div>
+      <div style="font-size:12px">🪙 ${o.menu.price} • ${o.time}s ${o.isSam ? '• Patient 💖' : ''}</div>
+      <div class="timerBar"><div class="timerFill" style="width:${pct}%;background:${o.isSam ? '#ff69b4' : color}"></div></div>
+    </div>`;
+  }).join('');
 }
-function doSkill(){
-  if(!running) return; skillCount++;
-  ball.vy=-8; ball.vx=(Math.random()*6-3); stunned=120;
-  sayCommentary('🌈 SKILL! RAINBOW FLICK! Sam: "Nice!"');
-  crowdCheer(); if(navigator.vibrate) navigator.vibrate([50,50,50]);
-}
-function shoot(){
-  if(!running) return; let dist=Math.hypot(ball.x-210, ball.y-45); let isLong=dist>350;
-  ball.vy = isLong ? -16 : -13; ball.vx=(210-ball.x)*0.05 + (Math.random()*4-2);
-  if(isLong) sayCommentary('💥 LONG RANGER! +2 if it goes in! Sam is cheering!');
-  if(navigator.vibrate) navigator.vibrate(60);
-}
-document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') move('left'); if(e.key==='ArrowRight') move('right'); if(e.key==='ArrowUp') move('up'); if(e.key==='ArrowDown') move('down'); if(e.key===' ') shoot(); if(e.key.toLowerCase()==='p') passBall(); if(e.key.toLowerCase()==='s') doSkill(); });
-function showGoal(text){ let f=document.getElementById('goalFlash'); f.textContent=text; f.style.display='block'; setTimeout(()=>f.style.display='none',1400); }
-function resetAfterGoal(){ player={x:210,y:560}; sam={x:140,y:450}; opp={x:210,y:220}; opp2={x:300,y:320}; keeper={x:210,y:45}; ball={x:210,y:500,vx:0,vy:0}; }
-function drawField(){
-  ctx.fillStyle='#2a8a3e'; ctx.fillRect(0,0,W,H);
-  for(let i=0;i<8;i++){ if(i%2===0){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.fillRect(0,i*92,W,92); } }
-  ctx.fillStyle='rgba(210,180,120,0.25)'; ctx.beginPath(); ctx.ellipse(80,400,50,22,0,0,Math.PI*2); ctx.ellipse(340,300,60,20,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='white'; ctx.lineWidth=3; ctx.strokeRect(20,20,W-40,H-140);
-  ctx.beginPath(); ctx.moveTo(W/2,20); ctx.lineTo(W/2,H-140); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W/2,(H-120)/2,55,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle='#ffd700'; ctx.fillRect(120,12,180,18); ctx.fillStyle='#3b82f6'; ctx.fillRect(120,H-128,180,18);
-  ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText('⚽ SCORE HERE - TOP GOAL',W/2,58); ctx.fillText('DEFEND THIS - BOTTOM GOAL',W/2,H-148);
-  if(raining){ ctx.strokeStyle='rgba(147,197,253,0.7)'; ctx.lineWidth=1; for(let i=0;i<50;i++){ let rx=(i*53+Date.now()/10)%W, ry=(i*97+Date.now()/5)%H; ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-4,ry+10); ctx.stroke(); } }
-}
-function drawPerson(p,color,label,size){
-  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(p.x,p.y,size,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText(label,p.x,p.y+4);
-}
-function loop(){
-  if(!running) return;
-  stamina=Math.min(100, stamina+0.25); updateStamina();
-  if(stunned>0) stunned--;
-  keeper.x += Math.sin(Date.now()/300)*1.2; keeper.x = Math.max(130, Math.min(290, keeper.x + (ball.x-keeper.x)*0.02));
-  if(stunned<=0){
-    let dx=ball.x-opp.x, dy=ball.y-opp.y, d=Math.hypot(dx,dy); if(d>10){ opp.x+=dx/d*2.1; opp.y+=dy/d*2.1; }
-    let dx2=ball.x-opp2.x, dy2=ball.y-opp2.y, d2=Math.hypot(dx2,dy2); if(d2>10){ opp2.x+=dx2/d2*1.8; opp2.y+=dy2/d2*1.8; }
-    if(d<28 && Math.random()<0.04){ ball.vy=10; ball.vx=(Math.random()*6-3); }
-  }
-  // SAM AI - Sam runs to be open, and if Sam gets ball, Sam passes back to you!
-  sam.x += Math.sin(Date.now()/1000)*0.6; sam.y += Math.cos(Date.now()/1200)*0.4;
-  if(Math.hypot(sam.x-ball.x, sam.y-ball.y)<28 && Math.abs(ball.vx)<3 && Math.abs(ball.vy)<3){
-    // Sam has ball, auto pass back after a moment
-    if(Math.random()<0.03){ ball.vx=(player.x-ball.x)*0.15; ball.vy=(player.y-ball.y)*0.15; sayCommentary('💖 Sam passes back to you!'); }
-  }
-  let rainBoost = raining ? 1.25 : 1;
-  ball.x+=ball.vx*rainBoost; ball.y+=ball.vy*rainBoost; ball.vx*=0.97; ball.vy*=0.97;
-  if(ball.x<25||ball.x>W-25) ball.vx*=-1; if(ball.y<25||ball.y>H-145) ball.vy*=-1;
-  if(Math.hypot(ball.x-keeper.x, ball.y-keeper.y)<32 && ball.vy<0){ ball.vy=8; ball.vx=(Math.random()*8-4); sayCommentary('🧤 WHAT A SAVE BY THE KEEPER!'); }
-  else if(ball.y<35 && ball.x>120 && ball.x<300){
-    let isLong = player.y>400; let pts = isLong ? 2 : 1; myScore+=pts; document.getElementById('myScore').textContent=myScore;
-    showGoal(pts===2 ? 'LONG RANGER! +2! 🔥' : 'GOOOAL! ⚽🔥'); crowdCheer(); sayCommentary('Sam: "GOOOAL! We did it!" 💖');
-    if(navigator.vibrate) navigator.vibrate([100,50,100]); resetAfterGoal();
-  }
-  if(ball.y>H-145 && ball.x>120 && ball.x<300){ oppScore++; document.getElementById('oppScore').textContent=oppScore; showGoal('OPP SCORED 😭'); sayCommentary('Sam: "Its ok, we go again!"'); resetAfterGoal(); }
-  if(Math.hypot(player.x-ball.x, player.y-ball.y)<32 && Math.abs(ball.vx)<2 && Math.abs(ball.vy)<2){ ball.x=player.x; ball.y=player.y-20; }
-  drawField();
-  ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(ball.x,ball.y,11,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(ball.x,ball.y,4,0,Math.PI*2); ctx.fill();
-  drawPerson(keeper,'#facc15','🧤',18);
-  drawPerson(opp,'#2563eb', stunned>0 ? '😵' : 'OPP',20);
-  drawPerson(opp2,'#1d4ed8','OPP2',18);
-  // SAM DRAW - with star + name
-  drawPerson(sam,'#f97316','SAM',18);
-  ctx.fillStyle='#ffd700'; ctx.font='bold 12px Arial'; ctx.textAlign='center'; ctx.fillText('⭐ SAM ⭐', sam.x, sam.y-28);
-  ctx.fillStyle='#ff69b4'; ctx.font='bold 10px Arial'; ctx.fillText('💖', sam.x+22, sam.y-18);
-  drawPerson(player,'#ef4444','YOU',22);
-  ctx.font='15px Arial'; ctx.textAlign='center'; ctx.fillStyle='white'; ctx.fillText('👏 MANZINI CROWD 👏',W/2, H-18);
-  requestAnimationFrame(loop);
+function addPatty(){ let empty=grill.findIndex(g=>g===null); if(empty===-1){ showToast('Grill full!'); return; } grill[empty]={status:'cooking', item:'🥩'}; grillTimer[empty]=5; renderGrill(); }
+function clickGrill(idx){ let g=grill[idx]; if(!g) return; if(g.status==='cooking'){ showToast('⏳ Still cooking... '+grillTimer[idx]+'s'); return; } if(g.status==='done'){ addToPlate('🥩'); grill[idx]=null; renderGrill(); } }
+function renderGrill(){ grill.forEach((g,idx)=>{ let el=document.getElementById('grill'+(idx+1)); if(!g){ el.className='grillSlot'; el.innerHTML='➕<br>Empty'; } else if(g.status==='cooking'){ el.className='grillSlot cooking'; el.innerHTML='🥩<br>Cooking... '+grillTimer[idx]+'s'; } else { el.className='grillSlot done'; el.innerHTML='🥩<br>✅ DONE - Tap!'; } }); }
+function addToPlate(item){ plate.push(item); renderPlate(); if(navigator.vibrate) navigator.vibrate(20); }
+function renderPlate(){ let el=document.getElementById('plateItems'); el.textContent = plate.length===0 ? '— Empty —' : plate.join(' + '); }
+function clearPlate(){ plate=[]; renderPlate(); }
+function sameArray(a,b){ if(a.length!==b.length) return false; let sa=[...a].sort().join(''), sb=[...b].sort().join(''); return sa===sb; }
+function serve(){
+  if(plate.length===0){ showToast('Plate is empty!'); return; }
+  let idx = orders.findIndex(o=>sameArray(o.menu.items, plate));
+  if(idx===-1){ showToast('❌ Wrong order! Check top!'); if(navigator.vibrate) navigator.vibrate(100); return; }
+  let order = orders[idx];
+  coins += order.price; served++;
+  if(order.isSam){ samServed++; showToast('💖 SAM LOVES IT! +'+order.price+'! Sam: "You are the best chef!"'); }
+  else { showToast('✅ Served! +'+order.price+' coins!'); }
+  if(navigator.vibrate) navigator.vibrate([50,50,50]);
+  orders.splice(idx,1); plate=[]; renderPlate(); renderOrders(); updateTop();
+  if(order.time>20 && !order.isSam){ coins+=10; showToast('⚡ Fast! +10 bonus'); }
 }
 function gameOver(){
-  running=false; clearInterval(timer); whistle();
-  if(myScore>best){ best=myScore; localStorage.setItem('kasi_v2_best', String(best)); }
-  document.getElementById('finalMine').textContent=myScore; document.getElementById('finalOpp').textContent=oppScore;
-  document.getElementById('finalSkills').textContent=skillCount; document.getElementById('finalPasses').textContent=passCount;
-  let res = myScore>oppScore ? 'YOU & SAM WIN! 🏆💖' : myScore===oppScore ? "DRAW! 🤝" : 'YOU LOSE 😭';
-  document.getElementById('resultText').textContent=res;
-  document.getElementById('winText').textContent = myScore>oppScore ? 'Sam: "We are champions!"' : 'Sam: "Run it back, we got this!"';
+  running=false; clearInterval(window._timer);
+  if(coins>best){ best=coins; localStorage.setItem('kasi_kitchen_best', String(best)); }
+  document.getElementById('finalCoins').textContent=coins; document.getElementById('finalServed').textContent=served;
+  document.getElementById('finalSam').textContent=samServed; document.getElementById('finalBest').textContent=best;
+  let rank = coins>=300 ? '🏆 MASTER CHEF! Sam is proud!' : coins>=150 ? '👨‍🍳 Good Chef! Sam approves!' : '🍳 Keep Practicing! Sam believes in you!';
+  document.getElementById('rankText').textContent=rank;
   document.getElementById('overScreen').style.display='flex';
 }
 </script>
