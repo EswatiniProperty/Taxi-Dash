@@ -3,260 +3,202 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Taxi Dash - Made by Sam 🌙</title>
+<title>Kasi Football V2 - You & Sam ⚽💖</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:#0a0a1a;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
-  #gameWrap{max-width:420px;margin:0 auto;position:relative;height:100vh;height:100dvh;background:#111;overflow:hidden}
+  body{background:#0a2e1a;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
+  #wrap{max-width:420px;margin:0 auto;position:relative;height:100vh;height:100dvh;background:#1a5d2e;overflow:hidden}
   canvas{width:100%;height:100%;display:block}
-  #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;text-shadow:0 2px 4px #000;z-index:10;flex-wrap:wrap;gap:6px}
-  #hud span{background:rgba(0,0,0,.55);padding:6px 10px;border-radius:20px}
-  #lives{color:#ff4757}
-  #combo{color:#ffd700;display:none}
-  #levelBadge{background:#00e676;color:#000!important}
-  #topBtns{position:absolute;top:52px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;z-index:10}
-  .miniBtn{background:rgba(255,255,255,.9);border:none;padding:10px 12px;border-radius:20px;font-size:16px;font-weight:900;cursor:pointer}
-  #startScreen,#overScreen{position:absolute;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20}
+  #hud{position:absolute;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;font-weight:900;font-size:14px;z-index:10;flex-wrap:wrap;gap:5px}
+  #hud span{background:rgba(0,0,0,.6);padding:5px 9px;border-radius:20px}
+  #staminaBar{width:100%;height:8px;background:#222;border-radius:10px;overflow:hidden;margin-top:4px}
+  #staminaFill{height:100%;background:#22c55e;width:100%;transition:width .2s}
+  #commentary{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#ffd700;color:#000;padding:8px 14px;border-radius:20px;font-weight:900;font-size:14px;display:none;z-index:15;white-space:nowrap}
+  #controls{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;z-index:10;align-items:end}
+  .dpad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+  .dpad button{background:rgba(255,255,255,.92);border:none;border-radius:12px;font-size:20px;padding:10px 0;cursor:pointer;color:#000;font-weight:900}
+  .dpad .empty{background:transparent}
+  .actions{display:flex;flex-direction:column;gap:6px}
+  .act{background:#ffd700;border:none;padding:10px 14px;border-radius:20px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #b8860b}
+  .act.blue{background:#3b82f6;color:white;box-shadow:0 3px 0 #1e40af}
+  .act.purple{background:#a855f7;color:white;box-shadow:0 3px 0 #6b21a8}
+  .act:active{transform:translateY(2px)}
+  #startScreen,#overScreen{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:20}
   #overScreen{display:none}
-  h1{font-size:38px;line-height:1;margin-bottom:6px}
-  h1 span{color:#ffd700}
-  p{opacity:.9;margin:6px 0 10px;line-height:1.5}
-  .badge{background:#ffd700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900;font-size:13px;margin-bottom:12px}
-  .creator{font-weight:900;color:#ffd700;font-size:18px;margin-top:8px}
-  .creatorSmall{font-size:12px;opacity:.7}
-  button.big{background:#ffd700;border:none;padding:16px 32px;font-size:20px;font-weight:900;border-radius:30px;cursor:pointer;color:#000;box-shadow:0 6px 0 #b8860b}
-  button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
-  .controls{margin-top:14px;display:flex;gap:12px}
-  .controls button{background:#222;color:white;padding:14px 22px;font-size:24px;border:1px solid #444;border-radius:16px}
-  .small{font-size:12px;opacity:.6;margin-top:10px}
-  #highScoreBox{background:#222;padding:10px 16px;border-radius:16px;margin:8px 0;border:1px solid #ffd700}
-  #newBest{color:#00e676;font-weight:900;display:none}
-  .featureList{text-align:left;font-size:14px;background:#1a1a2e;padding:12px;border-radius:12px;margin:10px 0}
+  h1{font-size:34px;line-height:1.1} h1 span{color:#ffd700}
+  p{opacity:.9;margin:6px 0;line-height:1.5;font-size:14px}
+  .badge{background:#ffd700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900;font-size:12px;margin-bottom:10px}
+  button.big{background:#ffd700;border:none;padding:15px 30px;font-size:19px;font-weight:900;border-radius:30px;cursor:pointer;color:#000}
+  .small{font-size:11px;opacity:.6;margin-top:8px}
+  #goalFlash{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#ffd700;text-shadow:0 4px 0 #000;display:none;z-index:16}
+  #weatherTag{position:absolute;top:100px;right:10px;background:rgba(0,0,0,.5);padding:5px 10px;border-radius:20px;font-size:12px;z-index:10}
 </style>
 </head>
 <body>
-<div id="gameWrap">
+<div id="wrap">
   <canvas id="game" width="420" height="740"></canvas>
   <div id="hud">
-    <span>⭐ <b id="score">0</b></span>
-    <span>🪙 <b id="coins">0</b></span>
-    <span id="combo">🔥 COMBO x2</span>
-    <span id="levelBadge">LVL 1</span>
-    <span id="lives">❤️❤️❤️</span>
+    <span>🔴 YOU <b id="myScore">0</b></span>
+    <span>⏱️ <b id="time">90</b>s</span>
+    <span><b id="oppScore">0</b> BLUE 🔵</span>
+    <span style="width:100%;background:transparent;padding:0">⚡ STAMINA <div id="staminaBar"><div id="staminaFill"></div></div></span>
   </div>
-  <div id="topBtns">
-    <button class="miniBtn" onclick="toggleRain()">🌧️ <span id="rainLabel">RAIN: OFF</span></button>
-    <button class="miniBtn" onclick="togglePause()">⏸️</button>
-    <button class="miniBtn" onclick="honk()">📣 HORN</button>
+  <div id="commentary"></div>
+  <div id="weatherTag">☀️ Sunny</div>
+  <div id="goalFlash">GOOOAL! ⚽🔥</div>
+  <div id="controls">
+    <div class="dpad">
+      <div class="empty"></div><button onclick="move('up')">▲</button><div class="empty"></div>
+      <button onclick="move('left')">◀</button><button onclick="move('down')">▼</button><button onclick="move('right')">▶</button>
+    </div>
+    <div class="actions">
+      <button class="act blue" onclick="passBall()">↗ PASS TO SAM</button>
+      <button class="act purple" onclick="doSkill()">🌈 SKILL</button>
+      <button class="act" onclick="shoot()">⚽ SHOOT</button>
+    </div>
   </div>
-
   <div id="startScreen">
-    <div class="badge">MANZINI • NIGHT SHIFT 🌙 • CREATED BY SAM</div>
-    <h1>TAXI DASH<br><span>MANZINI RUSH</span></h1>
-    <p>Dodge potholes & cars.<br>Collect coins. Pick up passengers.<br>Don't crash 3 times!</p>
-    <div id="highScoreBox">🏆 Sam's Best Score: <b id="bestStart" style="color:#ffd700">0</b></div>
-    <div class="featureList">
-      ✨ <b>NEW:</b> Rain Mode • Horn • Combo • Boost • Levels<br>
-      🏆 High Score Saves On Your Phone<br>
-      ⚡ Collect ⚡ for Speed Boost
-    </div>
-    <button class="big" onclick="startGame()">▶ START GAME</button>
-    <div class="controls">
-      <button onclick="moveLeft()">◀</button>
-      <button onclick="moveRight()">▶</button>
-    </div>
-    <p class="creator">✨ Created by Sam ✨</p>
-    <p class="creatorSmall">Eswatini • Manzini • 2026</p>
-    <p class="small">Phone: Swipe left / right • PC: Arrow keys ← →</p>
+    <div class="badge">KASI FOOTBALL V2 • YOU & SAM • MANZINI</div>
+    <h1>KASI<br><span>FOOTBALL V2 ⚽</span></h1>
+    <p><b>YOU + SAM vs BLUE TEAM</b><br>Sam is your teammate in orange!<br>Pass to Sam, Sam passes back!</p>
+    <p style="background:#222;padding:10px;border-radius:12px;text-align:left">
+      🔴 You + 🧡 Sam (Orange)<br>
+      🔵 Opp Team (Blue)<br>
+      🧤 Keeper dives at top goal<br>
+      🌈 SKILL = flick over opponent<br>
+      ↗ PASS TO SAM = Sam says "Got you!"<br>
+      ⚽ SHOOT from far = +2 goals!
+    </p>
+    <p>🏆 Best: <b id="bestStart" style="color:#ffd700">0</b></p>
+    <button class="big" onclick="startGame()">▶ KICK OFF WITH SAM</button>
+    <p style="font-weight:900;color:#ffd700;margin-top:8px">✨ You & Sam ✨</p>
   </div>
-
   <div id="overScreen">
-    <h1>GAME OVER 💥</h1>
-    <p id="newBest">🎉 NEW HIGH SCORE! 🎉</p>
-    <p>Score: <b id="finalScore" style="color:#ffd700;font-size:28px">0</b><br>Coins: <b id="finalCoins">0</b><br>Level Reached: <b id="finalLevel">1</b><br>Best Ever: <b id="finalBest" style="color:#00e676">0</b></p>
-    <button class="big" onclick="startGame()">🔁 PLAY AGAIN</button>
-    <p class="creator">Thanks for playing Sam's Game 🙏</p>
-    <p class="small">Share your score on WhatsApp Status!</p>
+    <h1 id="resultText">FULL TIME!</h1>
+    <p style="font-size:26px">YOU & SAM <b id="finalMine" style="color:#ffd700">0</b> - <b id="finalOpp">0</b> BLUE</p>
+    <p id="winText"></p>
+    <p>Skills: <b id="finalSkills">0</b> • Passes to Sam: <b id="finalPasses">0</b></p>
+    <button class="big" onclick="startGame()">🔁 REMATCH WITH SAM</button>
+    <p style="font-weight:900;color:#ffd700;margin-top:10px">Thanks for playing - You & Sam 🙏💖</p>
   </div>
 </div>
-
 <script>
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
-let W=420,H=740, running=false, paused=false, score=0, coins=0, lives=3, speed=4, frame=0, level=1, combo=0, comboTimer=0, boost=0, rain=false;
-let taxi={x:210,y:620,w:52,h:88,lane:1};
-let obstacles=[], coinsArr=[], passengers=[], boosts=[], raindrops=[], lightnings=[];
-const lanes=[70,210,350];
-let touchX=null;
-let best = parseInt(localStorage.getItem('sam_taxi_best')||'0');
+let W=420,H=740, running=false, timeLeft=90, timer=null, myScore=0, oppScore=0, stamina=100, skillCount=0, passCount=0, raining=false;
+let player={x:210,y:560}, sam={x:140,y:450}, opp={x:210,y:220}, opp2={x:300,y:320}, keeper={x:210,y:45};
+let ball={x:210,y:500,vx:0,vy:0};
+let stunned=0;
+let best=parseInt(localStorage.getItem('kasi_v2_best')||'0');
 document.getElementById('bestStart').textContent=best;
-
+let audioCtx=null;
+function crowdCheer(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); for(let i=0;i<25;i++){ let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=400+Math.random()*600; o.type='sine'; g.gain.setValueAtTime(0.02, audioCtx.currentTime + i*0.04); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.04 + 0.4); o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime+i*0.04); o.stop(audioCtx.currentTime+i*0.04+0.4);} }catch(e){} }
+function whistle(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=2200; g.gain.value=0.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.3);}catch(e){} }
+function sayCommentary(txt){ let el=document.getElementById('commentary'); el.textContent=txt; el.style.display='block'; setTimeout(()=>el.style.display='none',1800); }
 function startGame(){
-  score=0;coins=0;lives=3;speed=4;frame=0;level=1;combo=0;boost=0;obstacles=[];coinsArr=[];passengers=[];boosts=[];
-  taxi.lane=1; taxi.x=210; paused=false;
-  document.getElementById('startScreen').style.display='none';
-  document.getElementById('overScreen').style.display='none';
-  document.getElementById('newBest').style.display='none';
-  updateHUD(); running=true; requestAnimationFrame(loop);
+  myScore=0; oppScore=0; timeLeft=90; stamina=100; skillCount=0; passCount=0; raining=false;
+  player={x:210,y:560}; sam={x:140,y:450}; opp={x:210,y:220}; opp2={x:300,y:320}; keeper={x:210,y:45}; ball={x:210,y:500,vx:0,vy:0};
+  document.getElementById('startScreen').style.display='none'; document.getElementById('overScreen').style.display='none';
+  document.getElementById('myScore').textContent=0; document.getElementById('oppScore').textContent=0; document.getElementById('time').textContent=90;
+  running=true; clearInterval(timer); whistle();
+  timer=setInterval(()=>{ timeLeft--; document.getElementById('time').textContent=timeLeft; if(timeLeft%25===0){ raining=!raining; document.getElementById('weatherTag').textContent = raining ? '🌧️ Raining - Ball Faster!' : '☀️ Sunny'; if(raining) sayCommentary('🌧️ Rain in Manzini!'); } if(timeLeft<=0) gameOver(); },1000);
+  requestAnimationFrame(loop);
 }
-function updateHUD(){
-  document.getElementById('score').textContent=score;
-  document.getElementById('coins').textContent=coins;
-  document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
-  document.getElementById('levelBadge').textContent='LVL '+level;
-  document.getElementById('combo').style.display = combo>=3 ? 'inline-block' : 'none';
-  document.getElementById('combo').textContent = '🔥 COMBO x2 ('+combo+')';
+function move(dir){
+  if(!running) return; if(stamina<=0){ sayCommentary('😮‍💨 Tired! Rest a sec...'); return; }
+  let s=20; stamina=Math.max(0,stamina-2);
+  if(dir==='left') player.x=Math.max(30,player.x-s);
+  if(dir==='right') player.x=Math.min(W-30,player.x+s);
+  if(dir==='up') player.y=Math.max(90,player.y-s);
+  if(dir==='down') player.y=Math.min(H-140,player.y+s);
+  if(Math.hypot(player.x-ball.x, player.y-ball.y)<34){ ball.x=player.x; ball.y=player.y-20; }
+  updateStamina();
 }
-function moveLeft(){ if(taxi.lane>0){taxi.lane--; taxi.x=lanes[taxi.lane];} }
-function moveRight(){ if(taxi.lane<2){taxi.lane++; taxi.x=lanes[taxi.lane];} }
-function toggleRain(){ rain=!rain; document.getElementById('rainLabel').textContent = rain?'RAIN: ON':'RAIN: OFF'; if(navigator.vibrate) navigator.vibrate(50); }
-function togglePause(){ if(!running) return; paused=!paused; if(!paused) requestAnimationFrame(loop); }
-function honk(){
-  if(!running) return;
-  // Push cars in same lane away / slow them
-  obstacles.forEach(o=>{ if(Math.abs(o.x-taxi.x)<50 && o.y<taxi.y && o.y>taxi.y-300) o.y-=80; });
-  if(navigator.vibrate) navigator.vibrate(80);
-  // horn flash
-  ctx.fillStyle='rgba(255,215,0,0.25)'; ctx.fillRect(0,0,W,H);
+function updateStamina(){ document.getElementById('staminaFill').style.width=stamina+'%'; document.getElementById('staminaFill').style.background = stamina<30 ? '#ef4444' : stamina<60 ? '#f59e0b' : '#22c55e'; }
+function passBall(){
+  if(!running) return; passCount++;
+  ball.vx=(sam.x-ball.x)*0.18; ball.vy=(sam.y-ball.y)*0.18;
+  sayCommentary('↗ Pass to SAM! Sam: "Got you!" 💖');
+  if(navigator.vibrate) navigator.vibrate(30);
 }
-document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft')moveLeft(); if(e.key==='ArrowRight')moveRight(); if(e.key.toLowerCase()==='h') honk(); if(e.key===' ') togglePause(); });
-canvas.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;});
-canvas.addEventListener('touchend',e=>{
-  let dx=e.changedTouches[0].clientX-touchX;
-  if(dx<-30) moveLeft(); if(dx>30) moveRight();
-});
-
-function spawn(){
-  if(frame%48===0){
-    let lane=Math.floor(Math.random()*3);
-    let type=Math.random()<0.45?'pothole':'car';
-    obstacles.push({x:lanes[lane],y:-100,w:52,h:type==='car'?88:34,type});
-  }
-  if(frame%65===0){
-    let lane=Math.floor(Math.random()*3);
-    coinsArr.push({x:lanes[lane],y:-40,r:14});
-  }
-  if(frame%280===0){
-    let lane=Math.floor(Math.random()*3);
-    passengers.push({x:lanes[lane],y:-60});
-  }
-  if(frame%600===0){
-    let lane=Math.floor(Math.random()*3);
-    boosts.push({x:lanes[lane],y:-40});
-  }
+function doSkill(){
+  if(!running) return; skillCount++;
+  ball.vy=-8; ball.vx=(Math.random()*6-3); stunned=120;
+  sayCommentary('🌈 SKILL! RAINBOW FLICK! Sam: "Nice!"');
+  crowdCheer(); if(navigator.vibrate) navigator.vibrate([50,50,50]);
 }
-function drawRoad(){
-  ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='white';
-  for(let i=0;i<20;i++){ ctx.globalAlpha=0.7; ctx.fillRect((i*73+frame)%W,(i*41)%120,2,2); }
-  ctx.globalAlpha=1;
-  ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(360,50,22,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#fbbf24';
-  for(let y=0;y<H;y+=120){ ctx.fillRect(12,(y-frame*2)%H,6,6); ctx.fillRect(W-18,(y+60-frame*2)%H,6,6); }
-  ctx.fillStyle='#1e293b'; ctx.fillRect(30,0,W-60,H);
-  ctx.strokeStyle='#facc15'; ctx.setLineDash([30,30]); ctx.lineWidth=4;
-  ctx.beginPath(); ctx.moveTo(140,0); ctx.lineTo(140,H); ctx.moveTo(280,0); ctx.lineTo(280,H); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle='#334155'; ctx.fillRect(0,0,30,H); ctx.fillRect(W-30,0,30,H);
-  // Rain
-  if(rain){
-    ctx.strokeStyle='rgba(147,197,253,0.8)'; ctx.lineWidth=2;
-    for(let i=0;i<70;i++){
-      let rx=(i*53+frame*3)%W, ry=(i*97+frame*9)%H;
-      ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-6,ry+14); ctx.stroke();
-    }
-    // lightning flash sometimes
-    if(frame%400===0){ ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.fillRect(0,0,W,H); }
-  }
+function shoot(){
+  if(!running) return; let dist=Math.hypot(ball.x-210, ball.y-45); let isLong=dist>350;
+  ball.vy = isLong ? -16 : -13; ball.vx=(210-ball.x)*0.05 + (Math.random()*4-2);
+  if(isLong) sayCommentary('💥 LONG RANGER! +2 if it goes in! Sam is cheering!');
+  if(navigator.vibrate) navigator.vibrate(60);
 }
-function drawTaxi(){
-  let grad=ctx.createLinearGradient(taxi.x,taxi.y,taxi.x,taxi.y-160);
-  grad.addColorStop(0,'rgba(254,240,138,0.35)'); grad.addColorStop(1,'rgba(254,240,138,0)');
-  ctx.fillStyle=grad;
-  ctx.beginPath(); ctx.moveTo(taxi.x-20,taxi.y); ctx.lineTo(taxi.x-50,taxi.y-160); ctx.lineTo(taxi.x+50,taxi.y-160); ctx.lineTo(taxi.x+20,taxi.y); ctx.fill();
-  // Boost glow
-  if(boost>0){ ctx.fillStyle='rgba(0,230,118,0.3)'; ctx.beginPath(); ctx.arc(taxi.x,taxi.y,70,0,Math.PI*2); ctx.fill(); }
-  ctx.fillStyle='#ffffff'; roundRect(taxi.x-26,taxi.y-44,52,88,10); ctx.fill();
-  ctx.fillStyle='#ffd700'; ctx.fillRect(taxi.x-26,taxi.y-10,52,22);
-  ctx.fillStyle='#0ea5e9'; roundRect(taxi.x-18,taxi.y-32,36,28,4); ctx.fill();
-  ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(taxi.x-16,taxi.y-44,5,0,Math.PI*2); ctx.arc(taxi.x+16,taxi.y-44,5,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#000'; ctx.font='bold 8px Arial'; ctx.textAlign='center'; ctx.fillText("SAM'S TAXI",taxi.x,taxi.y+2);
-  ctx.fillStyle='#111'; ctx.fillRect(taxi.x-30,taxi.y-32,6,18); ctx.fillRect(taxi.x+24,taxi.y-32,6,18); ctx.fillRect(taxi.x-30,taxi.y+14,6,18); ctx.fillRect(taxi.x+24,taxi.y+14,6,18);
-  // wipers if raining
-  if(rain){ ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(taxi.x-10,taxi.y-30); ctx.lineTo(taxi.x+10,taxi.y-38); ctx.stroke(); }
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') move('left'); if(e.key==='ArrowRight') move('right'); if(e.key==='ArrowUp') move('up'); if(e.key==='ArrowDown') move('down'); if(e.key===' ') shoot(); if(e.key.toLowerCase()==='p') passBall(); if(e.key.toLowerCase()==='s') doSkill(); });
+function showGoal(text){ let f=document.getElementById('goalFlash'); f.textContent=text; f.style.display='block'; setTimeout(()=>f.style.display='none',1400); }
+function resetAfterGoal(){ player={x:210,y:560}; sam={x:140,y:450}; opp={x:210,y:220}; opp2={x:300,y:320}; keeper={x:210,y:45}; ball={x:210,y:500,vx:0,vy:0}; }
+function drawField(){
+  ctx.fillStyle='#2a8a3e'; ctx.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++){ if(i%2===0){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.fillRect(0,i*92,W,92); } }
+  ctx.fillStyle='rgba(210,180,120,0.25)'; ctx.beginPath(); ctx.ellipse(80,400,50,22,0,0,Math.PI*2); ctx.ellipse(340,300,60,20,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='white'; ctx.lineWidth=3; ctx.strokeRect(20,20,W-40,H-140);
+  ctx.beginPath(); ctx.moveTo(W/2,20); ctx.lineTo(W/2,H-140); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2,(H-120)/2,55,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='#ffd700'; ctx.fillRect(120,12,180,18); ctx.fillStyle='#3b82f6'; ctx.fillRect(120,H-128,180,18);
+  ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText('⚽ SCORE HERE - TOP GOAL',W/2,58); ctx.fillText('DEFEND THIS - BOTTOM GOAL',W/2,H-148);
+  if(raining){ ctx.strokeStyle='rgba(147,197,253,0.7)'; ctx.lineWidth=1; for(let i=0;i<50;i++){ let rx=(i*53+Date.now()/10)%W, ry=(i*97+Date.now()/5)%H; ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-4,ry+10); ctx.stroke(); } }
 }
-function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawPerson(p,color,label,size){
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(p.x,p.y,size,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText(label,p.x,p.y+4);
+}
 function loop(){
-  if(!running || paused) return;
-  frame++;
-  if(frame%800===0){ level++; speed+=0.7; if(navigator.vibrate) navigator.vibrate(100); }
-  if(boost>0) boost--;
-  if(comboTimer>0) comboTimer--; else combo=0;
-  spawn();
-  drawRoad();
-  let curSpeed = boost>0 ? speed+4 : speed;
-  // coins
-  for(let i=coinsArr.length-1;i>=0;i--){
-    let c=coinsArr[i]; c.y+=curSpeed+1;
-    ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#000'; ctx.font='bold 14px Arial'; ctx.textAlign='center'; ctx.fillText('E',c.x,c.y+5);
-    if(Math.abs(c.x-taxi.x)<35 && Math.abs(c.y-taxi.y)<50){
-      coins++; combo++; comboTimer=300;
-      score += combo>=3 ? 20 : 10;
-      coinsArr.splice(i,1); updateHUD(); continue;
-    }
-    if(c.y>H+20) coinsArr.splice(i,1);
+  if(!running) return;
+  stamina=Math.min(100, stamina+0.25); updateStamina();
+  if(stunned>0) stunned--;
+  keeper.x += Math.sin(Date.now()/300)*1.2; keeper.x = Math.max(130, Math.min(290, keeper.x + (ball.x-keeper.x)*0.02));
+  if(stunned<=0){
+    let dx=ball.x-opp.x, dy=ball.y-opp.y, d=Math.hypot(dx,dy); if(d>10){ opp.x+=dx/d*2.1; opp.y+=dy/d*2.1; }
+    let dx2=ball.x-opp2.x, dy2=ball.y-opp2.y, d2=Math.hypot(dx2,dy2); if(d2>10){ opp2.x+=dx2/d2*1.8; opp2.y+=dy2/d2*1.8; }
+    if(d<28 && Math.random()<0.04){ ball.vy=10; ball.vx=(Math.random()*6-3); }
   }
-  // boosts
-  for(let i=boosts.length-1;i>=0;i--){
-    let b=boosts[i]; b.y+=curSpeed;
-    ctx.font='28px Arial'; ctx.textAlign='center'; ctx.fillText('⚡',b.x,b.y);
-    if(Math.abs(b.x-taxi.x)<35 && Math.abs(b.y-taxi.y)<50){ boost=300; score+=30; boosts.splice(i,1); updateHUD(); continue; }
-    if(b.y>H+20) boosts.splice(i,1);
+  // SAM AI - Sam runs to be open, and if Sam gets ball, Sam passes back to you!
+  sam.x += Math.sin(Date.now()/1000)*0.6; sam.y += Math.cos(Date.now()/1200)*0.4;
+  if(Math.hypot(sam.x-ball.x, sam.y-ball.y)<28 && Math.abs(ball.vx)<3 && Math.abs(ball.vy)<3){
+    // Sam has ball, auto pass back after a moment
+    if(Math.random()<0.03){ ball.vx=(player.x-ball.x)*0.15; ball.vy=(player.y-ball.y)*0.15; sayCommentary('💖 Sam passes back to you!'); }
   }
-  // obstacles
-  for(let i=obstacles.length-1;i>=0;i--){
-    let o=obstacles[i]; o.y+=curSpeed;
-    if(o.type==='pothole'){
-      ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(o.x,o.y,26,16,0,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.font='bold 9px Arial'; ctx.textAlign='center'; ctx.fillText('POTHOLE',o.x,o.y+4);
-    } else {
-      ctx.fillStyle='#ef4444'; roundRect(o.x-26,o.y-44,52,88,10); ctx.fill();
-      ctx.fillStyle='#93c5fd'; roundRect(o.x-18,o.y-28,36,28,4); ctx.fill();
-      ctx.fillStyle='white'; ctx.font='bold 11px Arial'; ctx.textAlign='center'; ctx.fillText('CAR',o.x,o.y+4);
-    }
-    if(Math.abs(o.x-taxi.x)<38 && Math.abs(o.y-taxi.y)<65){
-      obstacles.splice(i,1); lives--; combo=0; updateHUD();
-      if(navigator.vibrate) navigator.vibrate(200);
-      if(lives<=0){ gameOver(); return; }
-      ctx.fillStyle='rgba(255,0,0,0.3)'; ctx.fillRect(0,0,W,H);
-      continue;
-    }
-    if(o.y>H+100) obstacles.splice(i,1);
+  let rainBoost = raining ? 1.25 : 1;
+  ball.x+=ball.vx*rainBoost; ball.y+=ball.vy*rainBoost; ball.vx*=0.97; ball.vy*=0.97;
+  if(ball.x<25||ball.x>W-25) ball.vx*=-1; if(ball.y<25||ball.y>H-145) ball.vy*=-1;
+  if(Math.hypot(ball.x-keeper.x, ball.y-keeper.y)<32 && ball.vy<0){ ball.vy=8; ball.vx=(Math.random()*8-4); sayCommentary('🧤 WHAT A SAVE BY THE KEEPER!'); }
+  else if(ball.y<35 && ball.x>120 && ball.x<300){
+    let isLong = player.y>400; let pts = isLong ? 2 : 1; myScore+=pts; document.getElementById('myScore').textContent=myScore;
+    showGoal(pts===2 ? 'LONG RANGER! +2! 🔥' : 'GOOOAL! ⚽🔥'); crowdCheer(); sayCommentary('Sam: "GOOOAL! We did it!" 💖');
+    if(navigator.vibrate) navigator.vibrate([100,50,100]); resetAfterGoal();
   }
-  // passengers
-  for(let i=passengers.length-1;i>=0;i--){
-    let p=passengers[i]; p.y+=curSpeed;
-    ctx.font='28px Arial'; ctx.textAlign='center'; ctx.fillText('🧍',p.x,p.y);
-    if(Math.abs(p.x-taxi.x)<35 && Math.abs(p.y-taxi.y)<50){ score+=50; passengers.splice(i,1); updateHUD(); continue; }
-    if(p.y>H+20) passengers.splice(i,1);
-  }
-  drawTaxi();
-  score+=1; if(frame%20===0) updateHUD();
-  ctx.fillStyle='white'; ctx.font='bold 14px Arial'; ctx.textAlign='left'; ctx.fillText(Math.round(50+curSpeed*8)+' km/h',12,H-16);
-  if(boost>0){ ctx.fillStyle='#00e676'; ctx.textAlign='right'; ctx.fillText('⚡ BOOST!',W-12,H-16); }
-  if(rain){ ctx.fillStyle='#93c5fd'; ctx.textAlign='center'; ctx.fillText('🌧️ RAIN MODE',W/2,30); }
+  if(ball.y>H-145 && ball.x>120 && ball.x<300){ oppScore++; document.getElementById('oppScore').textContent=oppScore; showGoal('OPP SCORED 😭'); sayCommentary('Sam: "Its ok, we go again!"'); resetAfterGoal(); }
+  if(Math.hypot(player.x-ball.x, player.y-ball.y)<32 && Math.abs(ball.vx)<2 && Math.abs(ball.vy)<2){ ball.x=player.x; ball.y=player.y-20; }
+  drawField();
+  ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(ball.x,ball.y,11,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(ball.x,ball.y,4,0,Math.PI*2); ctx.fill();
+  drawPerson(keeper,'#facc15','🧤',18);
+  drawPerson(opp,'#2563eb', stunned>0 ? '😵' : 'OPP',20);
+  drawPerson(opp2,'#1d4ed8','OPP2',18);
+  // SAM DRAW - with star + name
+  drawPerson(sam,'#f97316','SAM',18);
+  ctx.fillStyle='#ffd700'; ctx.font='bold 12px Arial'; ctx.textAlign='center'; ctx.fillText('⭐ SAM ⭐', sam.x, sam.y-28);
+  ctx.fillStyle='#ff69b4'; ctx.font='bold 10px Arial'; ctx.fillText('💖', sam.x+22, sam.y-18);
+  drawPerson(player,'#ef4444','YOU',22);
+  ctx.font='15px Arial'; ctx.textAlign='center'; ctx.fillStyle='white'; ctx.fillText('👏 MANZINI CROWD 👏',W/2, H-18);
   requestAnimationFrame(loop);
 }
 function gameOver(){
-  running=false;
-  let isNewBest = score>best;
-  if(isNewBest){ best=score; localStorage.setItem('sam_taxi_best', String(best)); }
-  document.getElementById('newBest').style.display = isNewBest ? 'block' : 'none';
-  document.getElementById('finalScore').textContent=score;
-  document.getElementById('finalCoins').textContent=coins;
-  document.getElementById('finalLevel').textContent=level;
-  document.getElementById('finalBest').textContent=best;
+  running=false; clearInterval(timer); whistle();
+  if(myScore>best){ best=myScore; localStorage.setItem('kasi_v2_best', String(best)); }
+  document.getElementById('finalMine').textContent=myScore; document.getElementById('finalOpp').textContent=oppScore;
+  document.getElementById('finalSkills').textContent=skillCount; document.getElementById('finalPasses').textContent=passCount;
+  let res = myScore>oppScore ? 'YOU & SAM WIN! 🏆💖' : myScore===oppScore ? "DRAW! 🤝" : 'YOU LOSE 😭';
+  document.getElementById('resultText').textContent=res;
+  document.getElementById('winText').textContent = myScore>oppScore ? 'Sam: "We are champions!"' : 'Sam: "Run it back, we got this!"';
   document.getElementById('overScreen').style.display='flex';
 }
 </script>
